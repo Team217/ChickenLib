@@ -20,8 +20,14 @@ tasks.withType(JavaCompile).configureEach {
 }
 
 repositories {
-    // Use the local WPILib install when present (fast, works offline at events)
-    def localWpilib = file("C:/Users/Public/wpilib/${project.property('frcYear')}/maven")
+    // Use the local WPILib install when present (fast, works offline at events). Same location
+    // rules as WPILib's project template: %PUBLIC%\wpilib\<year> on Windows, ~/wpilib/<year>
+    // elsewhere. Built with new File(...) so a Windows path is never parsed as a URL on Linux CI.
+    def isWindows = System.getProperty('os.name').toLowerCase().contains('windows')
+    def wpilibRoot = isWindows
+        ? new File(System.getenv('PUBLIC') ?: 'C:\\Users\\Public', 'wpilib')
+        : new File(System.getProperty('user.home'), 'wpilib')
+    def localWpilib = new File(wpilibRoot, "${project.property('frcYear')}/maven")
     if (localWpilib.exists()) {
         maven { url = localWpilib.toURI() }
     }
