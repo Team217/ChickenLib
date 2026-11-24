@@ -1,0 +1,186 @@
+plugins {
+    id 'java-library'
+    id 'maven-publish'
+}
+
+group = 'org.team217'
+version = project.property('chickenlibVersion')
+
+def wpilibVersion = project.property('wpilibVersion')
+def pagesUrl = "https://${project.property('githubOwner')}.github.io/${project.property('githubRepo')}"
+
+java {
+    withSourcesJar()
+    withJavadocJar()
+}
+
+tasks.withType(JavaCompile).configureEach {
+    options.release = 17          // WPILib robot code runs on Java 17
+    options.encoding = 'UTF-8'
+}
+
+repositories {
+    // Use the local WPILib install when present (fast, works offline at events)
+    def localWpilib = file("C:/Users/Public/wpilib/${project.property('frcYear')}/maven")
+    if (localWpilib.exists()) {
+        maven { url = localWpilib.toURI() }
+    }
+    maven { url = 'https://frcmaven.wpi.edu/artifactory/release/' }
+    // Vendor library repositories (same URLs as their vendordep JSON files)
+    maven { url = 'https://frcmaven.wpi.edu/artifactory/littletonrobotics-mvn-release/' } // AdvantageKit
+    maven { url = 'https://maven.photonvision.org/repository/internal' }                   // PhotonLib
+    maven { url = 'https://3015rangerrobotics.github.io/pathplannerlib/repo' }             // PathPlanner
+    maven { url = 'https://maven.ctr-electronics.com/release/' }                           // CTRE Phoenix 6
+    maven { url = 'https://maven.revrobotics.com/' }                                       // REVLib
+    maven { url = 'https://www.playingwithfusion.com/frc/maven/' }                         // Playing With Fusion
+    mavenCentral()
+}
+
+configurations {
+    // WPILib and vendor libraries are provided by the robot project at runtime, so they are
+    // compileOnly and NOT in the published POM. A robot project only needs a vendor library's
+    // vendordep if it uses a ChickenLib module that depends on it (see README module table).
+    wpilib
+    vendor
+    compileOnly.extendsFrom wpilib, vendor
+    testImplementation.extendsFrom wpilib, vendor
+}
+
+dependencies {
+    wpilib "edu.wpi.first.wpimath:wpimath-java:${wpilibVersion}"
+    wpilib "edu.wpi.first.wpiutil:wpiutil-java:${wpilibVersion}"
+    wpilib "edu.wpi.first.wpiunits:wpiunits-java:${wpilibVersion}"
+    wpilib "edu.wpi.first.wpilibj:wpilibj-java:${wpilibVersion}"
+    wpilib "edu.wpi.first.ntcore:ntcore-java:${wpilibVersion}"
+    wpilib "edu.wpi.first.hal:hal-java:${wpilibVersion}"
+    wpilib "edu.wpi.first.apriltag:apriltag-java:${wpilibVersion}"
+    wpilib "edu.wpi.first.wpilibNewCommands:wpilibNewCommands-java:${wpilibVersion}"
+    // WPILib's POMs don't declare these; GradleRIO normally adds them for robot projects
+    wpilib 'org.ejml:ejml-simple:0.44.0'
+    wpilib 'us.hebi.quickbuf:quickbuf-runtime:1.4'
+    wpilib 'com.fasterxml.jackson.core:jackson-databind:2.19.2'
+
+    vendor "org.littletonrobotics.akit:akit-java:${advantageKitVersion}"
+    vendor "org.photonvision:photonlib-java:${photonVisionVersion}"
+    vendor "org.photonvision:photontargeting-java:${photonVisionVersion}"
+    vendor "com.pathplanner.lib:PathplannerLib-java:${pathPlannerVersion}"
+    vendor "com.ctre.phoenix6:wpiapi-java:${phoenix6Version}"
+    vendor "com.revrobotics.frc:REVLib-java:${revLibVersion}"
+    vendor "com.playingwithfusion.frc:PlayingWithFusion-java:${pwfVersion}"
+
+    testImplementation platform('org.junit:junit-bom:5.11.4')
+    testImplementation 'org.junit.jupiter:junit-jupiter'
+    testRuntimeOnly 'org.junit.platform:junit-platform-launcher'
+}
+
+// ---- Example subsystems: compiled on every build so they never go stale, but not shipped in the jar
+sourceSets {
+    examples {
+        java.srcDir 'src/examples/java'
+    }
+}
+configurations {
+    examplesImplementation.extendsFrom wpilib
+}
+dependencies {
+    examplesImplementation sourceSets.main.output
+}
+tasks.named('check') { dependsOn tasks.named('compileExamplesJava') }
+
+tasks.named('test', Test) {
+    useJUnitPlatform()
+    testLogging {
+        events 'passed', 'failed', 'skipped'
+        showStandardStreams = true
+        exceptionFormat = 'full'
+    }
+}
+
+// ---- Solver benchmark (not part of the tests: timing depends on the machine)
+tasks.register('benchmark', JavaExec) {
+    group = 'verification'
+    description = 'Measures MPC solve times on this machine.'
+    classpath = sourceSets.test.runtimeClasspath
+    mainClass = 'org.team217.chickenlib.mpc.MPCBenchmark'
+}
+
+javadoc {
+    options.addStringOption('Xdoclint:none', '-quiet')
+}
+
+// ---- Documentation check: every class, method and field (including private ones, examples and
+// tests) must have Javadoc with @param/@return tags. Run: gradlew javadocCheck
+tasks.register('javadocCheck', Javadoc) {
+    group = 'verification'
+    description = 'Fails if any class, method or field is missing Javadoc.'
+    source = sourceSets.main.allJava + sourceSets.examples.allJava + sourceSets.test.allJava
+    classpath = sourceSets.test.compileClasspath + sourceSets.examples.compileClasspath
+    destinationDir = layout.buildDirectory.dir('tmp/javadocCheck').get().asFile
+    options.memberLevel = JavadocMemberLevel.PRIVATE
+    options.encoding = 'UTF-8'
+    options.addStringOption('Xdoclint:all,-html', '-quiet')
+    options.addStringOption('Xmaxwarns', '100000')
+    options.addStringOption('Xmaxerrs', '100000')
+    options.addBooleanOption('Werror', true)
+}
+
+// ---- Publishing: a Maven repository in build/repo, deployed to GitHub Pages by the release workflow
+publishing {
+    publications {
+        maven(MavenPublication) {
+            artifactId = 'chickenlib'
+            from components.java
+            pom {
+                name = 'ChickenLib'
+                description = 'FRC Team 217 shared robot code library (Model Predictive Control and more).'
+                url = pagesUrl
+            }
+        }
+    }
+    repositories {
+        maven {
+            name = 'pages'
+            url = layout.buildDirectory.dir('repo')
+        }
+    }
+}
+
+// ---- Vendordep JSON: generated with the current version and hosting URLs
+tasks.register('vendordep', Copy) {
+    group = 'publishing'
+    description = 'Generates ChickenLib.json (the WPILib vendordep file) into build/repo.'
+    from 'vendordep/ChickenLib.json.template'
+    rename { 'ChickenLib.json' }
+    into layout.buildDirectory.dir('repo')
+    def props = [
+        version : project.version.toString(),
+        frcYear : project.property('frcYear').toString(),
+        mavenUrl: "${pagesUrl}/repo".toString(),
+        jsonUrl : "${pagesUrl}/ChickenLib.json".toString()
+    ]
+    inputs.properties(props)
+    expand(props)
+}
+
+// Make "gradlew clean build pagesSite" safe: publishing must never run before clean
+tasks.matching { it.name.startsWith('publish') || it.name in ['vendordep', 'pagesSite'] }.configureEach {
+    mustRunAfter 'clean'
+}
+
+// Publishing to GitHub Pages: the Maven repo lives under /repo and the JSON at the site root
+tasks.register('pagesSite', Copy) {
+    group = 'publishing'
+    description = 'Assembles the GitHub Pages site (Maven repo + vendordep JSON) into build/pages.'
+    dependsOn 'publishMavenPublicationToPagesRepository', 'vendordep'
+    into layout.buildDirectory.dir('pages')
+    from(layout.buildDirectory.dir('repo')) {
+        exclude 'ChickenLib.json'
+        into 'repo'
+    }
+    from(layout.buildDirectory.file('repo/ChickenLib.json'))
+    // A pinned copy per version, e.g. versions/ChickenLib-1.2.0.json, so old projects can stay on old releases
+    from(layout.buildDirectory.file('repo/ChickenLib.json')) {
+        into 'versions'
+        rename { "ChickenLib-${project.version}.json" }
+    }
+}
