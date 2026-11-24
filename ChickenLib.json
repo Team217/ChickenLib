@@ -1,0 +1,20 @@
+{
+  "fileName": "ChickenLib.json",
+  "name": "ChickenLib",
+  "version": "0.1.0",
+  "frcYear": "2026",
+  "uuid": "7229394f-4fbb-422d-8a89-e08b955ca558",
+  "mavenUrls": [
+    "https://team217.github.io/ChickenLib/repo"
+  ],
+  "jsonUrl": "https://team217.github.io/ChickenLib/ChickenLib.json",
+  "javaDependencies": [
+    {
+      "groupId": "org.team217",
+      "artifactId": "chickenlib",
+      "version": "0.1.0"
+    }
+  ],
+  "jniDependencies": [],
+  "cppDependencies": []
+}
