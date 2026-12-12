@@ -39,19 +39,19 @@ ChickenLib installs like any vendor library (CTRE, REV, PathPlanner).
 
 **In WPILib VS Code:**
 1. Press `Ctrl+Shift+P` → **WPILib: Manage Vendor Libraries** → **Install new library (online)**.
-2. Paste the vendordep URL:
+2. Paste the vendordep URL for your robot project's season (`ChickenLib-2026.json`, `ChickenLib-2027.json`, ...):
    ```
-   https://<github-owner>.github.io/ChickenLib/ChickenLib.json
+   https://<github-owner>.github.io/ChickenLib/ChickenLib-2026.json
    ```
    (Replace `<github-owner>` with the GitHub account or organization that hosts the repository, in lowercase.)
 3. Build the project once **while connected to the internet**, so Gradle downloads and caches the library before you go to an event.
 
 **To pin a specific version** (recommended during competition season), use the versioned file instead:
 ```
-https://<github-owner>.github.io/ChickenLib/versions/ChickenLib-1.0.0.json
+https://<github-owner>.github.io/ChickenLib/versions/ChickenLib-2026.1.1.json
 ```
 
-**Manual install:** download `ChickenLib.json` from a [GitHub Release](../../releases) and put it in your robot project's `vendordeps/` folder.
+**Manual install:** download `ChickenLib-<year>.json` from a [GitHub Release](../../releases) and put it in your robot project's `vendordeps/` folder.
 
 ChickenLib does **not** bundle WPILib. It uses whatever WPILib version your robot project already has.
 
@@ -95,7 +95,7 @@ Complete subsystems (elevator, arm, flywheel) are in [`src/examples`](src/exampl
 3. **Allow the workflows to publish:** repository **Settings → Actions → General → Workflow permissions → Read and write permissions**.
 4. **Make the first release** (see below). This creates the `gh-pages` branch.
 5. **Turn on GitHub Pages:** **Settings → Pages → Build and deployment → Source: Deploy from a branch → Branch: `gh-pages` / `(root)`**.
-6. After a minute, `https://<github-owner>.github.io/ChickenLib/ChickenLib.json` should load in a browser. That's the install URL.
+6. After a minute, `https://<github-owner>.github.io/ChickenLib/ChickenLib-<frcYear>.json` should load in a browser. That's the install URL.
 
 You don't need to edit `githubOwner` in `gradle.properties`: the release workflow fills in the URLs from the repository automatically. That value is only used for local test builds.
 
@@ -103,25 +103,26 @@ You don't need to edit `githubOwner` in `gradle.properties`: the release workflo
 
 ## Releasing a new version
 
-1. Make sure CI is green on `main` (the **Actions** tab).
-2. Tag the commit and push the tag:
+1. Make sure CI is green on the season's branch (the **Actions** tab): `main` for the newest season, or a year branch like `2026` for an older one.
+2. Tag the commit and push the tag. The tag starts with the season's year, matching `frcYear` in that branch's `gradle.properties`:
    ```powershell
-   git tag v1.0.0
+   git tag v2026.1.2
    ```
    ```powershell
-   git push origin v1.0.0
+   git push origin v2026.1.2
    ```
 3. The **Release** workflow then:
-   - builds and tests the library as version `1.0.0`
+   - stops with an error if the tag's year doesn't match `frcYear` (for example `v2027.0.1` on the 2026 code)
+   - builds and tests the library as version `2026.1.2`
    - adds it to the Maven repository on GitHub Pages (older versions are kept, so robot projects pinned to them keep working)
-   - updates `ChickenLib.json` (latest) and adds `versions/ChickenLib-1.0.0.json`
+   - updates that season's `ChickenLib-2026.json` (latest for 2026) and adds `versions/ChickenLib-2026.1.2.json`
    - creates a GitHub Release with the jar and JSON attached
 4. Robot projects update via **WPILib: Manage Vendor Libraries → Check for updates (online)**, or by re-installing a pinned version URL.
 
-**Version numbers** (`MAJOR.MINOR.PATCH`):
-- **PATCH** (1.0.0 → 1.0.1): bug fixes, nothing breaks
-- **MINOR** (1.0.0 → 1.1.0): new features or modules, existing code still compiles
-- **MAJOR** (1.0.0 → 2.0.0): something that requires changes in robot code
+**Version numbers** (`YEAR.MINOR.PATCH`, like WPILib):
+- **YEAR** (2026.x.y → 2027.0.0): the FRC season (`frcYear`) the release is built for
+- **MINOR** (2026.1.0 → 2026.2.0): new features or modules, or anything that requires changes in robot code
+- **PATCH** (2026.1.0 → 2026.1.1): bug fixes, nothing breaks
 
 Never re-use or move a released tag. Release a new version instead.
 
@@ -144,11 +145,11 @@ $env:JAVA_HOME = "C:\Users\Public\wpilib\2026\jdk"
 | `.\gradlew.bat test` | Runs the JUnit tests only (report: `build/reports/tests/test/index.html`) |
 | `.\gradlew.bat benchmark` | Measures MPC solve times on this computer |
 | `.\gradlew.bat javadocCheck` | Fails if any class, method or field (including private ones, examples and tests) is missing Javadoc, `@param` or `@return` |
-| `.\gradlew.bat pagesSite "-PchickenlibVersion=0.1.0"` | Builds the Maven repo + vendordep locally into `build/pages` (for testing a release) |
+| `.\gradlew.bat pagesSite "-PchickenlibVersion=2026.1.2"` | Builds the Maven repo + vendordep locally into `build/pages` (for testing a release) |
 
-> **PowerShell tip:** put quotes around Gradle arguments that contain a dot, like `"-PchickenlibVersion=0.1.0"`. Without quotes, PowerShell splits them at the dot and the build fails with "Task '.1.0' not found".
+> **PowerShell tip:** put quotes around Gradle arguments that contain a dot, like `"-PchickenlibVersion=2026.1.2"`. Without quotes, PowerShell splits them at the dot and the build fails with "Task '.1.2' not found".
 
-**Testing an unreleased version in a robot project:** run the `pagesSite` command above, copy `build/pages/ChickenLib.json` into the robot project's `vendordeps/` folder, and change its `mavenUrls` entry to the local folder, for example `file:///C:/path/to/ChickenLib/build/pages/repo`.
+**Testing an unreleased version in a robot project:** run the `pagesSite` command above, copy `build/pages/ChickenLib-<frcYear>.json` into the robot project's `vendordeps/` folder, and change its `mavenUrls` entry to the local folder, for example `file:///C:/path/to/ChickenLib/build/pages/repo`.
 
 **Rules for library code:**
 - WPILib and vendor libraries are `compileOnly` dependencies (the `wpilib` and `vendor` configurations in `build.gradle`). Never make them `implementation`: the robot project supplies them through its vendordeps, and bundling them would cause version conflicts.
@@ -174,10 +175,13 @@ All modules ship in the same jar and vendordep, so robot projects get new module
 
 ## Updating for a new FRC season
 
+`main` holds the newest season. Each older season keeps a branch named after its year (`2026`, ...) for bug-fix releases; fixes needed in both seasons are made on one branch and cherry-picked to the other.
+
+0. Before starting, create the branch for the season that's ending: `git branch 2026 main`, then `git push origin 2026`.
 1. Update `wpilibVersion` and `frcYear` in `gradle.properties` to the new season's WPILib release, and the vendor library versions to the new season's vendordeps (the Maven URLs in `build.gradle` may change too: copy them from the vendordep JSON files).
 2. Update the local WPILib path year in `build.gradle` (the `localWpilib` line) and the JDK path in the instructions above if it moved.
 3. Run `.\gradlew.bat build` and fix anything WPILib changed.
-4. Release a new **major** version (the vendordep's `frcYear` changes, so older robot projects should stay on the previous version).
+4. Release `vYYYY.0.0` for the new season from `main`. It publishes `ChickenLib-YYYY.json`; the previous season's JSON and versions stay on Pages for robot projects still on that season.
 
 ---
 

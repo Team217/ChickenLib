@@ -151,19 +151,22 @@ publishing {
     }
 }
 
-// ---- Vendordep JSON: generated with the current version and hosting URLs
+// ---- Vendordep JSON: generated with the current version and hosting URLs.
+// One file per season (ChickenLib-2026.json, ChickenLib-2027.json, ...), so a release from one season's
+// branch never replaces the file the other season's robot projects check for updates.
+def vendordepFileName = "ChickenLib-${project.property('frcYear')}.json"
 tasks.register('vendordep', Copy) {
     group = 'publishing'
-    description = 'Generates ChickenLib.json (the WPILib vendordep file) into build/vendordep.'
+    description = 'Generates ChickenLib-<frcYear>.json (the WPILib vendordep file) into build/vendordep.'
     from 'vendordep/ChickenLib.json.template'
-    rename { 'ChickenLib.json' }
+    rename { vendordepFileName }
     // Its own directory: a Copy into build/repo would wipe the Maven repo published there
     into layout.buildDirectory.dir('vendordep')
     def props = [
         version : project.version.toString(),
         frcYear : project.property('frcYear').toString(),
         mavenUrl: "${pagesUrl}/repo".toString(),
-        jsonUrl : "${pagesUrl}/ChickenLib.json".toString()
+        jsonUrl : "${pagesUrl}/${vendordepFileName}".toString()
     ]
     inputs.properties(props)
     expand(props)
@@ -174,7 +177,7 @@ tasks.matching { it.name.startsWith('publish') || it.name in ['vendordep', 'page
     mustRunAfter 'clean'
 }
 
-// Publishing to GitHub Pages: the Maven repo lives under /repo and the JSON at the site root
+// Publishing to GitHub Pages: the Maven repo lives under /repo and the season's JSON at the site root
 tasks.register('pagesSite', Copy) {
     group = 'publishing'
     description = 'Assembles the GitHub Pages site (Maven repo + vendordep JSON) into build/pages.'
@@ -183,9 +186,9 @@ tasks.register('pagesSite', Copy) {
     from(layout.buildDirectory.dir('repo')) {
         into 'repo'
     }
-    from(layout.buildDirectory.file('vendordep/ChickenLib.json'))
-    // A pinned copy per version, e.g. versions/ChickenLib-1.2.0.json, so old projects can stay on old releases
-    from(layout.buildDirectory.file('vendordep/ChickenLib.json')) {
+    from(layout.buildDirectory.file("vendordep/${vendordepFileName}"))
+    // A pinned copy per version, e.g. versions/ChickenLib-2026.1.2.json, so old projects can stay on old releases
+    from(layout.buildDirectory.file("vendordep/${vendordepFileName}")) {
         into 'versions'
         rename { "ChickenLib-${project.version}.json" }
     }
