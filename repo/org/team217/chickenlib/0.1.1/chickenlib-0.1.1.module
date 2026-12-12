@@ -1,0 +1,100 @@
+{
+  "formatVersion": "1.1",
+  "component": {
+    "group": "org.team217",
+    "module": "chickenlib",
+    "version": "0.1.1",
+    "attributes": {
+      "org.gradle.status": "release"
+    }
+  },
+  "createdBy": {
+    "gradle": {
+      "version": "8.11"
+    }
+  },
+  "variants": [
+    {
+      "name": "apiElements",
+      "attributes": {
+        "org.gradle.category": "library",
+        "org.gradle.dependency.bundling": "external",
+        "org.gradle.jvm.version": 17,
+        "org.gradle.libraryelements": "jar",
+        "org.gradle.usage": "java-api"
+      },
+      "files": [
+        {
+          "name": "chickenlib-0.1.1.jar",
+          "url": "chickenlib-0.1.1.jar",
+          "size": 94166,
+          "sha512": "04afed206e8be3e1c75d40b988b44b56a01204f5280a08b8cde87b54266a25a48e69d3392f3475e8f85777b441045289be68f781794bae5a8f31ac0f3236a93f",
+          "sha256": "ce2776dd77a8eeefb426d6c3077134be315a5af4bcc62daca7c14c5fb1a36175",
+          "sha1": "7ee550f57c510ebaf693571842e0ae5366dad786",
+          "md5": "8f1f01ad1556dfcda159157d84e4d927"
+        }
+      ]
+    },
+    {
+      "name": "runtimeElements",
+      "attributes": {
+        "org.gradle.category": "library",
+        "org.gradle.dependency.bundling": "external",
+        "org.gradle.jvm.version": 17,
+        "org.gradle.libraryelements": "jar",
+        "org.gradle.usage": "java-runtime"
+      },
+      "files": [
+        {
+          "name": "chickenlib-0.1.1.jar",
+          "url": "chickenlib-0.1.1.jar",
+          "size": 94166,
+          "sha512": "04afed206e8be3e1c75d40b988b44b56a01204f5280a08b8cde87b54266a25a48e69d3392f3475e8f85777b441045289be68f781794bae5a8f31ac0f3236a93f",
+          "sha256": "ce2776dd77a8eeefb426d6c3077134be315a5af4bcc62daca7c14c5fb1a36175",
+          "sha1": "7ee550f57c510ebaf693571842e0ae5366dad786",
+          "md5": "8f1f01ad1556dfcda159157d84e4d927"
+        }
+      ]
+    },
+    {
+      "name": "sourcesElements",
+      "attributes": {
+        "org.gradle.category": "documentation",
+        "org.gradle.dependency.bundling": "external",
+        "org.gradle.docstype": "sources",
+        "org.gradle.usage": "java-runtime"
+      },
+      "files": [
+        {
+          "name": "chickenlib-0.1.1-sources.jar",
+          "url": "chickenlib-0.1.1-sources.jar",
+          "size": 73488,
+          "sha512": "a189e813bbb4244c64e238d20bf13b359a46abe3c96b567b97c9dd26e56a50bef2d441cd29e1f23d5a9f86eec72d158752cbb28ced59290f24daebce706678f3",
+          "sha256": "f4b21ce48c4565665a7f013e69126c1e96ac8815529f750fe749e17bc818d656",
+          "sha1": "10174576de0e4d6e26bf8a311548e4ddc0828637",
+          "md5": "2f128f6874e26ca0df978628665f6595"
+        }
+      ]
+    },
+    {
+      "name": "javadocElements",
+      "attributes": {
+        "org.gradle.category": "documentation",
+        "org.gradle.dependency.bundling": "external",
+        "org.gradle.docstype": "javadoc",
+        "org.gradle.usage": "java-runtime"
+      },
+      "files": [
+        {
+          "name": "chickenlib-0.1.1-javadoc.jar",
+          "url": "chickenlib-0.1.1-javadoc.jar",
+          "size": 304889,
+          "sha512": "50e15e84da6a427b4af4083642fec59968698a3e94858e7f12c2c7ad88c31b04ffad08138fb6ddf266e95d95cbf3f1be44cb5f5a9b9e21005152635f954d5fcd",
+          "sha256": "1da82ad9f3286c3fde7aedf5e22179cf69bf7c5b5b9ca9e77a1fd539a415f840",
+          "sha1": "1bb22bbddfd70c830690b7b03665b283a033a420",
+          "md5": "94a05c74ebb85d10db2efc90cc2b8d56"
+        }
+      ]
+    }
+  ]
+}

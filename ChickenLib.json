@@ -1,7 +1,7 @@
 {
   "fileName": "ChickenLib.json",
   "name": "ChickenLib",
-  "version": "0.1.0",
+  "version": "0.1.1",
   "frcYear": "2026",
   "uuid": "7229394f-4fbb-422d-8a89-e08b955ca558",
   "mavenUrls": [
@@ -12,7 +12,7 @@
     {
       "groupId": "org.team217",
       "artifactId": "chickenlib",
-      "version": "0.1.0"
+      "version": "0.1.1"
     }
   ],
   "jniDependencies": [],
