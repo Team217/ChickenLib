@@ -154,10 +154,11 @@ publishing {
 // ---- Vendordep JSON: generated with the current version and hosting URLs
 tasks.register('vendordep', Copy) {
     group = 'publishing'
-    description = 'Generates ChickenLib.json (the WPILib vendordep file) into build/repo.'
+    description = 'Generates ChickenLib.json (the WPILib vendordep file) into build/vendordep.'
     from 'vendordep/ChickenLib.json.template'
     rename { 'ChickenLib.json' }
-    into layout.buildDirectory.dir('repo')
+    // Its own directory: a Copy into build/repo would wipe the Maven repo published there
+    into layout.buildDirectory.dir('vendordep')
     def props = [
         version : project.version.toString(),
         frcYear : project.property('frcYear').toString(),
@@ -180,12 +181,11 @@ tasks.register('pagesSite', Copy) {
     dependsOn 'publishMavenPublicationToPagesRepository', 'vendordep'
     into layout.buildDirectory.dir('pages')
     from(layout.buildDirectory.dir('repo')) {
-        exclude 'ChickenLib.json'
         into 'repo'
     }
-    from(layout.buildDirectory.file('repo/ChickenLib.json'))
+    from(layout.buildDirectory.file('vendordep/ChickenLib.json'))
     // A pinned copy per version, e.g. versions/ChickenLib-1.2.0.json, so old projects can stay on old releases
-    from(layout.buildDirectory.file('repo/ChickenLib.json')) {
+    from(layout.buildDirectory.file('vendordep/ChickenLib.json')) {
         into 'versions'
         rename { "ChickenLib-${project.version}.json" }
     }
