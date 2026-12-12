@@ -3,11 +3,11 @@
   <groupId>org.team217</groupId>
   <artifactId>chickenlib</artifactId>
   <versioning>
-    <latest>2026.1.1</latest>
-    <release>2026.1.1</release>
+    <latest>2026.1.2</latest>
+    <release>2026.1.2</release>
     <versions>
-      <version>2026.1.1</version>
+      <version>2026.1.2</version>
     </versions>
-    <lastUpdated>20261212184018</lastUpdated>
+    <lastUpdated>20261212202508</lastUpdated>
   </versioning>
 </metadata>
